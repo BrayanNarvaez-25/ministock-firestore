@@ -5,11 +5,13 @@ import {
   doc,
   getDoc,
   getDocs,
+  onSnapshot,
   orderBy,
   query,
   updateDoc,
   where,
   type Query,
+  type Unsubscribe,
 } from 'firebase/firestore'
 import { db } from '../firebase'
 import type { Producto, ProductoGuardado } from '../tipos/producto'
@@ -43,6 +45,36 @@ export function obtenerTecnologiaConStock(): Promise<ProductoGuardado[]> {
       where('stock', '>', 0),
       orderBy('stock', 'asc'),
     ),
+  )
+}
+
+// Entrega el listado al suscribirse y cada vez que cambian sus documentos.
+// Devuelve la función que cancela la suscripción.
+export function escucharProductos(
+  soloDisponibles: boolean,
+  alRecibir: (productos: ProductoGuardado[]) => void,
+  alFallar: (error: Error) => void,
+): Unsubscribe {
+  const consulta = soloDisponibles
+    ? query(
+        coleccionProductos,
+        where('categoria', '==', 'Tecnología'),
+        where('stock', '>', 0),
+        orderBy('stock', 'asc'),
+      )
+    : query(coleccionProductos, orderBy('nombre'))
+
+  return onSnapshot(
+    consulta,
+    (resultado) => {
+      alRecibir(
+        resultado.docs.map((documento) => ({
+          ...(documento.data() as Producto),
+          id: documento.id,
+        })),
+      )
+    },
+    alFallar,
   )
 }
 
