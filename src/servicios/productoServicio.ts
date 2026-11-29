@@ -4,11 +4,16 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
+  limit,
   onSnapshot,
   orderBy,
   query,
+  startAfter,
   updateDoc,
   where,
+  type DocumentData,
+  type QueryDocumentSnapshot,
   type Unsubscribe,
 } from 'firebase/firestore'
 import { db } from '../firebase'
@@ -68,4 +73,41 @@ export async function actualizarProducto(id: string, cambios: Omit<Producto, 'pr
 
 export async function eliminarProducto(id: string): Promise<void> {
   await deleteDoc(doc(coleccionProductos, id))
+}
+
+export const PRODUCTOS_POR_PAGINA = 5
+
+// El cursor es el último documento de una página; la siguiente empieza después de él.
+export type Cursor = QueryDocumentSnapshot<DocumentData>
+
+export interface PaginaProductos {
+  productos: ProductoGuardado[]
+  ultimo: Cursor | null
+  haySiguiente: boolean
+}
+
+export async function obtenerPagina(cursor: Cursor | null): Promise<PaginaProductos> {
+  // Orden estable: por nombre y, si dos coinciden, Firestore desempata por ID de documento.
+  const ordenada = query(coleccionProductos, orderBy('nombre'))
+  const consulta = cursor
+    ? query(ordenada, startAfter(cursor), limit(PRODUCTOS_POR_PAGINA))
+    : query(ordenada, limit(PRODUCTOS_POR_PAGINA))
+
+  const resultado = await getDocs(consulta)
+  const ultimo = resultado.docs.at(-1) ?? null
+
+  // Si la página está llena, se comprueba que exista al menos un documento más.
+  const haySiguiente =
+    ultimo !== null &&
+    resultado.size === PRODUCTOS_POR_PAGINA &&
+    !(await getDocs(query(ordenada, startAfter(ultimo), limit(1)))).empty
+
+  return {
+    productos: resultado.docs.map((documento) => ({
+      ...(documento.data() as Producto),
+      id: documento.id,
+    })),
+    ultimo,
+    haySiguiente,
+  }
 }
