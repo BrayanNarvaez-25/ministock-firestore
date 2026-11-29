@@ -51,6 +51,18 @@ td {
   margin-bottom: 0.75rem;
 }
 
+.vistas,
+.paginacion {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.vistas button[aria-pressed='true'] {
+  font-weight: bold;
+}
+
 .errores {
   color: #b00020;
 }
