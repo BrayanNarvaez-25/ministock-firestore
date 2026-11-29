@@ -2,15 +2,12 @@ import { useEffect, useState } from 'react'
 import { obtenerPagina, type Cursor, type PaginaProductos } from '../servicios/productoServicio'
 
 export function ListaPaginada() {
-  // Un cursor por cada página visitada; el último corresponde a la página actual.
-  // La primera página no tiene cursor.
   const [cursores, setCursores] = useState<(Cursor | null)[]>([null])
   const [pagina, setPagina] = useState<PaginaProductos | null>(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    // Evita que una respuesta antigua reemplace a una más reciente.
     let vigente = true
 
     obtenerPagina(cursores[cursores.length - 1])

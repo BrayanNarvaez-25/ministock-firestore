@@ -20,7 +20,6 @@ function App() {
           Listado paginado
         </button>
       </nav>
-      {/* Al cambiar de vista se desmonta el listado en tiempo real y cancela su suscripción. */}
       {vista === 'inventario' ? (
         <>
           <FormularioProducto />

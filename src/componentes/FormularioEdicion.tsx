@@ -11,7 +11,6 @@ interface Props {
 }
 
 export function FormularioEdicion({ producto, alGuardar, alCancelar }: Props) {
-  // El formulario parte de los valores actuales del documento.
   const [datos, setDatos] = useState<DatosFormulario>({
     nombre: producto.nombre,
     categoria: producto.categoria,

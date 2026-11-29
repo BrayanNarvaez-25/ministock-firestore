@@ -11,7 +11,6 @@ export function ListaProductos() {
 
   const [soloDisponibles, setSoloDisponibles] = useState(false)
 
-  // La suscripción se cancela al desmontar el componente y al cambiar el filtro.
   useEffect(() => {
     const cancelarSuscripcion = escucharProductos(
       soloDisponibles,
@@ -21,7 +20,6 @@ export function ListaProductos() {
         setCargando(false)
       },
       (causa) => {
-        // Si falta un índice, este mensaje incluye el enlace para crearlo.
         console.error(causa)
         setProductos([])
         setError('No se pudieron cargar los productos. Revisa la consola del navegador.')
@@ -37,7 +35,6 @@ export function ListaProductos() {
     setSoloDisponibles(activado)
   }
 
-  // Lee el documento otra vez para editar sus valores actuales.
   async function editar(id: string) {
     try {
       setEnEdicion(await obtenerProducto(id))

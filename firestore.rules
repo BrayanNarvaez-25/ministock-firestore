@@ -2,8 +2,6 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Acceso sin autenticación solo para la evaluación académica.
-    // Cualquier otra colección queda bloqueada.
     match /productos/{productoId} {
       allow read, write: if true;
     }

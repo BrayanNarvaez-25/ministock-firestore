@@ -21,20 +21,16 @@ import type { Producto, ProductoGuardado } from '../tipos/producto'
 
 const coleccionProductos = collection(db, 'productos')
 
-// Firestore crea la colección al guardar su primer documento.
 export async function registrarProducto(producto: Producto): Promise<string> {
   const documento = await addDoc(coleccionProductos, producto)
   return documento.id
 }
 
-// Entrega el listado al suscribirse y cada vez que cambian sus documentos.
-// Devuelve la función que cancela la suscripción.
 export function escucharProductos(
   soloDisponibles: boolean,
   alRecibir: (productos: ProductoGuardado[]) => void,
   alFallar: (error: Error) => void,
 ): Unsubscribe {
-  // El filtro lo resuelve Firestore y requiere el índice compuesto (categoria, stock).
   const consulta = soloDisponibles
     ? query(
         coleccionProductos,
@@ -66,7 +62,6 @@ export async function obtenerProducto(id: string): Promise<ProductoGuardado> {
   return { ...(documento.data() as Producto), id: documento.id }
 }
 
-// updateDoc modifica solo los campos enviados: el Map del proveedor se conserva.
 export async function actualizarProducto(id: string, cambios: Omit<Producto, 'proveedor'>): Promise<void> {
   await updateDoc(doc(coleccionProductos, id), { ...cambios })
 }
@@ -77,7 +72,6 @@ export async function eliminarProducto(id: string): Promise<void> {
 
 export const PRODUCTOS_POR_PAGINA = 5
 
-// El cursor es el último documento de una página; la siguiente empieza después de él.
 export type Cursor = QueryDocumentSnapshot<DocumentData>
 
 export interface PaginaProductos {
@@ -87,7 +81,6 @@ export interface PaginaProductos {
 }
 
 export async function obtenerPagina(cursor: Cursor | null): Promise<PaginaProductos> {
-  // Orden estable: por nombre y, si dos coinciden, Firestore desempata por ID de documento.
   const ordenada = query(coleccionProductos, orderBy('nombre'))
   const consulta = cursor
     ? query(ordenada, startAfter(cursor), limit(PRODUCTOS_POR_PAGINA))
@@ -96,7 +89,6 @@ export async function obtenerPagina(cursor: Cursor | null): Promise<PaginaProduc
   const resultado = await getDocs(consulta)
   const ultimo = resultado.docs.at(-1) ?? null
 
-  // Si la página está llena, se comprueba que exista al menos un documento más.
   const haySiguiente =
     ultimo !== null &&
     resultado.size === PRODUCTOS_POR_PAGINA &&

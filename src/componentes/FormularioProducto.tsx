@@ -44,7 +44,6 @@ export function FormularioProducto() {
         categoria: datos.categoria,
         precio: Number(datos.precio),
         stock: Number(datos.stock),
-        // Firestore no admite undefined: el Map solo se agrega si hay proveedor.
         ...(proveedor.nombre !== '' && { proveedor }),
       })
       setMensaje(`Producto registrado correctamente. ID: ${id}`)
@@ -60,7 +59,6 @@ export function FormularioProducto() {
   return (
     <section>
       <h2>Registrar producto</h2>
-      {/* noValidate: los mensajes de error los muestra la aplicación. */}
       <form onSubmit={enviar} noValidate>
         <CamposProducto datos={datos} alCambiar={cambiarCampo} />
         <fieldset>

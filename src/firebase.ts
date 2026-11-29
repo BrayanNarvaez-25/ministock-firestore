@@ -1,7 +1,6 @@
 import { initializeApp } from 'firebase/app'
 import { getFirestore } from 'firebase/firestore'
 
-// Configuración pública de la aplicación web; el acceso lo controlan las reglas de Firestore.
 const configuracionFirebase = {
   apiKey: 'AIzaSyBaDraPUPzOSt5xKWkGazy9OJUZzMX7cWQ',
   authDomain: 'ministock-firestore.firebaseapp.com',

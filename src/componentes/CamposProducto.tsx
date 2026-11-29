@@ -6,7 +6,6 @@ interface Props {
   alCambiar: (evento: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void
 }
 
-// Campos comunes de los formularios de registro y edición.
 export function CamposProducto({ datos, alCambiar }: Props) {
   return (
     <>
