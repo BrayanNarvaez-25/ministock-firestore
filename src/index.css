@@ -44,6 +44,13 @@ td {
   text-align: left;
 }
 
+.filtro {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
 .errores {
   color: #b00020;
 }

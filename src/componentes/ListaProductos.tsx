@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
-import { eliminarProducto, obtenerProducto, obtenerProductos } from '../servicios/productoServicio'
+import {
+  eliminarProducto,
+  obtenerProducto,
+  obtenerProductos,
+  obtenerTecnologiaConStock,
+} from '../servicios/productoServicio'
 import type { ProductoGuardado } from '../tipos/producto'
 import { FormularioEdicion } from './FormularioEdicion'
 
@@ -15,19 +20,25 @@ export function ListaProductos({ version, alModificar }: Props) {
   const [error, setError] = useState('')
   const [enEdicion, setEnEdicion] = useState<ProductoGuardado | null>(null)
 
+  const [soloDisponibles, setSoloDisponibles] = useState(false)
+
   useEffect(() => {
     // Evita que una respuesta antigua reemplace a una más reciente.
     let vigente = true
+    const consulta = soloDisponibles ? obtenerTecnologiaConStock() : obtenerProductos()
 
-    obtenerProductos()
+    consulta
       .then((resultado) => {
         if (!vigente) return
         setProductos(resultado)
         setError('')
       })
       .catch((causa) => {
+        // Si falta un índice, este mensaje incluye el enlace para crearlo.
         console.error(causa)
-        if (vigente) setError('No se pudieron cargar los productos.')
+        if (!vigente) return
+        setProductos([])
+        setError('No se pudieron cargar los productos. Revisa la consola del navegador.')
       })
       .finally(() => {
         if (vigente) setCargando(false)
@@ -36,7 +47,12 @@ export function ListaProductos({ version, alModificar }: Props) {
     return () => {
       vigente = false
     }
-  }, [version])
+  }, [version, soloDisponibles])
+
+  function cambiarFiltro(activado: boolean) {
+    setCargando(true)
+    setSoloDisponibles(activado)
+  }
 
   // Lee el documento otra vez para editar sus valores actuales.
   async function editar(id: string) {
@@ -70,6 +86,14 @@ export function ListaProductos({ version, alModificar }: Props) {
   return (
     <section>
       <h2>Productos</h2>
+      <label className="filtro">
+        <input
+          type="checkbox"
+          checked={soloDisponibles}
+          onChange={(evento) => cambiarFiltro(evento.target.checked)}
+        />
+        Solo Tecnología con stock disponible (ordenados por stock)
+      </label>
       {error && (
         <p className="errores" role="alert">
           {error}
@@ -86,7 +110,7 @@ export function ListaProductos({ version, alModificar }: Props) {
       {cargando ? (
         <p>Cargando...</p>
       ) : productos.length === 0 ? (
-        <p>No hay productos registrados.</p>
+        !error && <p>{soloDisponibles ? 'Ningún producto cumple el filtro.' : 'No hay productos registrados.'}</p>
       ) : (
         <table>
           <thead>
