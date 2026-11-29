@@ -51,14 +51,14 @@ export function FormularioEdicion({ producto, alGuardar, alCancelar }: Props) {
   }
 
   return (
-    <form onSubmit={enviar} noValidate aria-label="Editar producto">
+    <form className="edicion" onSubmit={enviar} noValidate aria-label="Editar producto">
       <h3>Editar producto</h3>
       <p>ID del documento: {producto.id}</p>
       <CamposProducto datos={datos} alCambiar={cambiarCampo} />
       <button type="submit" disabled={guardando}>
         {guardando ? 'Guardando...' : 'Guardar cambios'}
       </button>
-      <button type="button" onClick={alCancelar} disabled={guardando}>
+      <button type="button" className="secundario" onClick={alCancelar} disabled={guardando}>
         Cancelar
       </button>
       {errores.length > 0 && (

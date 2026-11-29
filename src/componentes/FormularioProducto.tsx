@@ -57,7 +57,7 @@ export function FormularioProducto() {
   }
 
   return (
-    <section>
+    <section className="tarjeta">
       <h2>Registrar producto</h2>
       <form onSubmit={enviar} noValidate>
         <CamposProducto datos={datos} alCambiar={cambiarCampo} />

@@ -58,7 +58,7 @@ export function ListaProductos() {
   }
 
   return (
-    <section>
+    <section className="tarjeta">
       <h2>Productos</h2>
       <label className="filtro">
         <input
@@ -86,41 +86,45 @@ export function ListaProductos() {
       ) : productos.length === 0 ? (
         !error && <p>{soloDisponibles ? 'Ningún producto cumple el filtro.' : 'No hay productos registrados.'}</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Categoría</th>
-              <th>Precio</th>
-              <th>Stock</th>
-              <th>Proveedor</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {productos.map((producto) => (
-              <tr key={producto.id}>
-                <td>{producto.nombre}</td>
-                <td>{producto.categoria}</td>
-                <td>${producto.precio}</td>
-                <td>{producto.stock}</td>
-                <td>
-                  {producto.proveedor
-                    ? `${producto.proveedor.nombre} (${producto.proveedor.ciudad})`
-                    : '—'}
-                </td>
-                <td>
-                  <button type="button" onClick={() => editar(producto.id)}>
-                    Editar
-                  </button>{' '}
-                  <button type="button" onClick={() => eliminar(producto)}>
-                    Eliminar
-                  </button>
-                </td>
+        <div className="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Proveedor</th>
+                <th>Acciones</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {productos.map((producto) => (
+                <tr key={producto.id}>
+                  <td>{producto.nombre}</td>
+                  <td>{producto.categoria}</td>
+                  <td>${producto.precio}</td>
+                  <td>
+                    <span className={producto.stock === 0 ? 'stock agotado' : 'stock'}>{producto.stock}</span>
+                  </td>
+                  <td>
+                    {producto.proveedor
+                      ? `${producto.proveedor.nombre} (${producto.proveedor.ciudad})`
+                      : '—'}
+                  </td>
+                  <td className="acciones">
+                    <button type="button" className="secundario" onClick={() => editar(producto.id)}>
+                      Editar
+                    </button>
+                    <button type="button" className="peligro" onClick={() => eliminar(producto)}>
+                      Eliminar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   )
