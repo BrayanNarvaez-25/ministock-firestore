@@ -4,13 +4,11 @@ import {
   deleteDoc,
   doc,
   getDoc,
-  getDocs,
   onSnapshot,
   orderBy,
   query,
   updateDoc,
   where,
-  type Query,
   type Unsubscribe,
 } from 'firebase/firestore'
 import { db } from '../firebase'
@@ -18,34 +16,10 @@ import type { Producto, ProductoGuardado } from '../tipos/producto'
 
 const coleccionProductos = collection(db, 'productos')
 
-async function consultar(consulta: Query): Promise<ProductoGuardado[]> {
-  const resultado = await getDocs(consulta)
-  return resultado.docs.map((documento) => ({
-    ...(documento.data() as Producto),
-    id: documento.id,
-  }))
-}
-
 // Firestore crea la colección al guardar su primer documento.
 export async function registrarProducto(producto: Producto): Promise<string> {
   const documento = await addDoc(coleccionProductos, producto)
   return documento.id
-}
-
-export function obtenerProductos(): Promise<ProductoGuardado[]> {
-  return consultar(query(coleccionProductos, orderBy('nombre')))
-}
-
-// Firestore filtra y ordena en el servidor. Requiere un índice compuesto (categoria, stock).
-export function obtenerTecnologiaConStock(): Promise<ProductoGuardado[]> {
-  return consultar(
-    query(
-      coleccionProductos,
-      where('categoria', '==', 'Tecnología'),
-      where('stock', '>', 0),
-      orderBy('stock', 'asc'),
-    ),
-  )
 }
 
 // Entrega el listado al suscribirse y cada vez que cambian sus documentos.
@@ -55,6 +29,7 @@ export function escucharProductos(
   alRecibir: (productos: ProductoGuardado[]) => void,
   alFallar: (error: Error) => void,
 ): Unsubscribe {
+  // El filtro lo resuelve Firestore y requiere el índice compuesto (categoria, stock).
   const consulta = soloDisponibles
     ? query(
         coleccionProductos,

@@ -1,20 +1,9 @@
 import { useEffect, useState } from 'react'
-import {
-  eliminarProducto,
-  obtenerProducto,
-  obtenerProductos,
-  obtenerTecnologiaConStock,
-} from '../servicios/productoServicio'
+import { eliminarProducto, escucharProductos, obtenerProducto } from '../servicios/productoServicio'
 import type { ProductoGuardado } from '../tipos/producto'
 import { FormularioEdicion } from './FormularioEdicion'
 
-interface Props {
-  // Cambia cada vez que hay que volver a consultar Firestore.
-  version: number
-  alModificar: () => void
-}
-
-export function ListaProductos({ version, alModificar }: Props) {
+export function ListaProductos() {
   const [productos, setProductos] = useState<ProductoGuardado[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -22,32 +11,26 @@ export function ListaProductos({ version, alModificar }: Props) {
 
   const [soloDisponibles, setSoloDisponibles] = useState(false)
 
+  // La suscripción se cancela al desmontar el componente y al cambiar el filtro.
   useEffect(() => {
-    // Evita que una respuesta antigua reemplace a una más reciente.
-    let vigente = true
-    const consulta = soloDisponibles ? obtenerTecnologiaConStock() : obtenerProductos()
-
-    consulta
-      .then((resultado) => {
-        if (!vigente) return
+    const cancelarSuscripcion = escucharProductos(
+      soloDisponibles,
+      (resultado) => {
         setProductos(resultado)
         setError('')
-      })
-      .catch((causa) => {
+        setCargando(false)
+      },
+      (causa) => {
         // Si falta un índice, este mensaje incluye el enlace para crearlo.
         console.error(causa)
-        if (!vigente) return
         setProductos([])
         setError('No se pudieron cargar los productos. Revisa la consola del navegador.')
-      })
-      .finally(() => {
-        if (vigente) setCargando(false)
-      })
+        setCargando(false)
+      },
+    )
 
-    return () => {
-      vigente = false
-    }
-  }, [version, soloDisponibles])
+    return cancelarSuscripcion
+  }, [soloDisponibles])
 
   function cambiarFiltro(activado: boolean) {
     setCargando(true)
@@ -71,16 +54,10 @@ export function ListaProductos({ version, alModificar }: Props) {
     try {
       await eliminarProducto(producto.id)
       if (enEdicion?.id === producto.id) setEnEdicion(null)
-      alModificar()
     } catch (causa) {
       console.error(causa)
       setError('No se pudo eliminar el producto.')
     }
-  }
-
-  function terminarEdicion() {
-    setEnEdicion(null)
-    alModificar()
   }
 
   return (
@@ -103,7 +80,7 @@ export function ListaProductos({ version, alModificar }: Props) {
         <FormularioEdicion
           key={enEdicion.id}
           producto={enEdicion}
-          alGuardar={terminarEdicion}
+          alGuardar={() => setEnEdicion(null)}
           alCancelar={() => setEnEdicion(null)}
         />
       )}

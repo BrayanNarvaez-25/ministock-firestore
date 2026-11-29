@@ -13,11 +13,7 @@ const FORMULARIO_VACIO: DatosFormulario = {
   proveedorCiudad: '',
 }
 
-interface Props {
-  alRegistrar: () => void
-}
-
-export function FormularioProducto({ alRegistrar }: Props) {
+export function FormularioProducto() {
   const [datos, setDatos] = useState(FORMULARIO_VACIO)
   const [errores, setErrores] = useState<string[]>([])
   const [mensaje, setMensaje] = useState('')
@@ -53,7 +49,6 @@ export function FormularioProducto({ alRegistrar }: Props) {
       })
       setMensaje(`Producto registrado correctamente. ID: ${id}`)
       setDatos(FORMULARIO_VACIO)
-      alRegistrar()
     } catch (error) {
       console.error(error)
       setErrores(['No se pudo registrar el producto. Revisa la conexión e inténtalo otra vez.'])
