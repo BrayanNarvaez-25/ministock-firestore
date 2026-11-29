@@ -1,4 +1,4 @@
-import { addDoc, collection, getDocs, orderBy, query } from 'firebase/firestore'
+import { addDoc, collection, doc, getDoc, getDocs, orderBy, query, updateDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import type { Producto, ProductoGuardado } from '../tipos/producto'
 
@@ -16,4 +16,17 @@ export async function obtenerProductos(): Promise<ProductoGuardado[]> {
     ...(documento.data() as Producto),
     id: documento.id,
   }))
+}
+
+export async function obtenerProducto(id: string): Promise<ProductoGuardado> {
+  const documento = await getDoc(doc(coleccionProductos, id))
+  if (!documento.exists()) {
+    throw new Error('El producto ya no existe.')
+  }
+  return { ...(documento.data() as Producto), id: documento.id }
+}
+
+// updateDoc modifica solo los campos enviados: el Map del proveedor se conserva.
+export async function actualizarProducto(id: string, cambios: Omit<Producto, 'proveedor'>): Promise<void> {
+  await updateDoc(doc(coleccionProductos, id), { ...cambios })
 }

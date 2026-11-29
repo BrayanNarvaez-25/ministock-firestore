@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
-import { obtenerProductos } from '../servicios/productoServicio'
+import { obtenerProducto, obtenerProductos } from '../servicios/productoServicio'
 import type { ProductoGuardado } from '../tipos/producto'
+import { FormularioEdicion } from './FormularioEdicion'
 
 interface Props {
   // Cambia cada vez que hay que volver a consultar Firestore.
   version: number
+  alModificar: () => void
 }
 
-export function ListaProductos({ version }: Props) {
+export function ListaProductos({ version, alModificar }: Props) {
   const [productos, setProductos] = useState<ProductoGuardado[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
+  const [enEdicion, setEnEdicion] = useState<ProductoGuardado | null>(null)
 
   useEffect(() => {
     // Evita que una respuesta antigua reemplace a una más reciente.
@@ -35,6 +38,22 @@ export function ListaProductos({ version }: Props) {
     }
   }, [version])
 
+  // Lee el documento otra vez para editar sus valores actuales.
+  async function editar(id: string) {
+    try {
+      setEnEdicion(await obtenerProducto(id))
+      setError('')
+    } catch (causa) {
+      console.error(causa)
+      setError('No se pudo abrir el producto para editarlo.')
+    }
+  }
+
+  function terminarEdicion() {
+    setEnEdicion(null)
+    alModificar()
+  }
+
   return (
     <section>
       <h2>Productos</h2>
@@ -42,6 +61,14 @@ export function ListaProductos({ version }: Props) {
         <p className="errores" role="alert">
           {error}
         </p>
+      )}
+      {enEdicion && (
+        <FormularioEdicion
+          key={enEdicion.id}
+          producto={enEdicion}
+          alGuardar={terminarEdicion}
+          alCancelar={() => setEnEdicion(null)}
+        />
       )}
       {cargando ? (
         <p>Cargando...</p>
@@ -56,6 +83,7 @@ export function ListaProductos({ version }: Props) {
               <th>Precio</th>
               <th>Stock</th>
               <th>Proveedor</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -69,6 +97,11 @@ export function ListaProductos({ version }: Props) {
                   {producto.proveedor
                     ? `${producto.proveedor.nombre} (${producto.proveedor.ciudad})`
                     : '—'}
+                </td>
+                <td>
+                  <button type="button" onClick={() => editar(producto.id)}>
+                    Editar
+                  </button>
                 </td>
               </tr>
             ))}

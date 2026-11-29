@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { registrarProducto } from '../servicios/productoServicio'
-import { CATEGORIAS, type DatosFormulario } from '../tipos/producto'
+import type { DatosFormulario } from '../tipos/producto'
 import { validarProducto } from '../utilidades/validarProducto'
+import { CamposProducto } from './CamposProducto'
 
 const FORMULARIO_VACIO: DatosFormulario = {
   nombre: '',
@@ -66,29 +67,7 @@ export function FormularioProducto({ alRegistrar }: Props) {
       <h2>Registrar producto</h2>
       {/* noValidate: los mensajes de error los muestra la aplicación. */}
       <form onSubmit={enviar} noValidate>
-        <label>
-          Nombre
-          <input name="nombre" value={datos.nombre} onChange={cambiarCampo} />
-        </label>
-        <label>
-          Categoría
-          <select name="categoria" value={datos.categoria} onChange={cambiarCampo}>
-            <option value="">Selecciona una categoría</option>
-            {CATEGORIAS.map((categoria) => (
-              <option key={categoria} value={categoria}>
-                {categoria}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Precio
-          <input name="precio" type="number" min="0" step="0.01" value={datos.precio} onChange={cambiarCampo} />
-        </label>
-        <label>
-          Stock
-          <input name="stock" type="number" min="0" step="1" value={datos.stock} onChange={cambiarCampo} />
-        </label>
+        <CamposProducto datos={datos} alCambiar={cambiarCampo} />
         <fieldset>
           <legend>Proveedor (opcional)</legend>
           <label>

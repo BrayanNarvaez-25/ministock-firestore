@@ -11,7 +11,7 @@ function App() {
       <h1>MiniStock</h1>
       <p>Sistema de inventario con Cloud Firestore</p>
       <FormularioProducto alRegistrar={recargarProductos} />
-      <ListaProductos version={version} />
+      <ListaProductos version={version} alModificar={recargarProductos} />
     </main>
   )
 }
