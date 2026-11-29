@@ -8,6 +8,8 @@ const FORMULARIO_VACIO: DatosFormulario = {
   categoria: '',
   precio: '',
   stock: '',
+  proveedorNombre: '',
+  proveedorCiudad: '',
 }
 
 export function FormularioProducto() {
@@ -29,6 +31,11 @@ export function FormularioProducto() {
     setErrores(erroresEncontrados)
     if (erroresEncontrados.length > 0) return
 
+    const proveedor = {
+      nombre: datos.proveedorNombre.trim(),
+      ciudad: datos.proveedorCiudad.trim(),
+    }
+
     setGuardando(true)
     try {
       const id = await registrarProducto({
@@ -36,6 +43,8 @@ export function FormularioProducto() {
         categoria: datos.categoria,
         precio: Number(datos.precio),
         stock: Number(datos.stock),
+        // Firestore no admite undefined: el Map solo se agrega si hay proveedor.
+        ...(proveedor.nombre !== '' && { proveedor }),
       })
       setMensaje(`Producto registrado correctamente. ID: ${id}`)
       setDatos(FORMULARIO_VACIO)
@@ -75,6 +84,17 @@ export function FormularioProducto() {
           Stock
           <input name="stock" type="number" min="0" step="1" value={datos.stock} onChange={cambiarCampo} />
         </label>
+        <fieldset>
+          <legend>Proveedor (opcional)</legend>
+          <label>
+            Nombre del proveedor
+            <input name="proveedorNombre" value={datos.proveedorNombre} onChange={cambiarCampo} />
+          </label>
+          <label>
+            Ciudad del proveedor
+            <input name="proveedorCiudad" value={datos.proveedorCiudad} onChange={cambiarCampo} />
+          </label>
+        </fieldset>
         <button type="submit" disabled={guardando}>
           {guardando ? 'Guardando...' : 'Registrar'}
         </button>

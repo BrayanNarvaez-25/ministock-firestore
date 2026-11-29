@@ -19,6 +19,10 @@ export function validarProducto(datos: DatosFormulario): string[] {
   if (datos.stock.trim() === '' || !Number.isInteger(stock) || stock < 0) {
     errores.push('El stock debe ser un número entero igual o mayor que cero.')
   }
+  // El proveedor es opcional, pero no puede quedar a medias.
+  if ((datos.proveedorNombre.trim() === '') !== (datos.proveedorCiudad.trim() === '')) {
+    errores.push('Completa el nombre y la ciudad del proveedor, o deja ambos vacíos.')
+  }
 
   return errores
 }
