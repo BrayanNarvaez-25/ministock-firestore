@@ -1,6 +1,6 @@
-import { addDoc, collection } from 'firebase/firestore'
+import { addDoc, collection, getDocs, orderBy, query } from 'firebase/firestore'
 import { db } from '../firebase'
-import type { Producto } from '../tipos/producto'
+import type { Producto, ProductoGuardado } from '../tipos/producto'
 
 const coleccionProductos = collection(db, 'productos')
 
@@ -8,4 +8,12 @@ const coleccionProductos = collection(db, 'productos')
 export async function registrarProducto(producto: Producto): Promise<string> {
   const documento = await addDoc(coleccionProductos, producto)
   return documento.id
+}
+
+export async function obtenerProductos(): Promise<ProductoGuardado[]> {
+  const resultado = await getDocs(query(coleccionProductos, orderBy('nombre')))
+  return resultado.docs.map((documento) => ({
+    ...(documento.data() as Producto),
+    id: documento.id,
+  }))
 }

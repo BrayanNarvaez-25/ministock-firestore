@@ -15,6 +15,11 @@ export interface Producto {
   proveedor?: Proveedor
 }
 
+// Producto leído de Firestore, junto con el ID de su documento.
+export interface ProductoGuardado extends Producto {
+  id: string
+}
+
 // Valores tal como los entrega el formulario, antes de validarlos.
 export interface DatosFormulario {
   nombre: string
