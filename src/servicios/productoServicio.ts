@@ -1,4 +1,4 @@
-import { addDoc, collection, doc, getDoc, getDocs, orderBy, query, updateDoc } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, updateDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import type { Producto, ProductoGuardado } from '../tipos/producto'
 
@@ -29,4 +29,8 @@ export async function obtenerProducto(id: string): Promise<ProductoGuardado> {
 // updateDoc modifica solo los campos enviados: el Map del proveedor se conserva.
 export async function actualizarProducto(id: string, cambios: Omit<Producto, 'proveedor'>): Promise<void> {
   await updateDoc(doc(coleccionProductos, id), { ...cambios })
+}
+
+export async function eliminarProducto(id: string): Promise<void> {
+  await deleteDoc(doc(coleccionProductos, id))
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { obtenerProducto, obtenerProductos } from '../servicios/productoServicio'
+import { eliminarProducto, obtenerProducto, obtenerProductos } from '../servicios/productoServicio'
 import type { ProductoGuardado } from '../tipos/producto'
 import { FormularioEdicion } from './FormularioEdicion'
 
@@ -46,6 +46,19 @@ export function ListaProductos({ version, alModificar }: Props) {
     } catch (causa) {
       console.error(causa)
       setError('No se pudo abrir el producto para editarlo.')
+    }
+  }
+
+  async function eliminar(producto: ProductoGuardado) {
+    if (!window.confirm(`¿Eliminar el producto "${producto.nombre}"?`)) return
+
+    try {
+      await eliminarProducto(producto.id)
+      if (enEdicion?.id === producto.id) setEnEdicion(null)
+      alModificar()
+    } catch (causa) {
+      console.error(causa)
+      setError('No se pudo eliminar el producto.')
     }
   }
 
@@ -101,6 +114,9 @@ export function ListaProductos({ version, alModificar }: Props) {
                 <td>
                   <button type="button" onClick={() => editar(producto.id)}>
                     Editar
+                  </button>{' '}
+                  <button type="button" onClick={() => eliminar(producto)}>
+                    Eliminar
                   </button>
                 </td>
               </tr>
